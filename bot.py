@@ -3,7 +3,7 @@ import os
 from telegram import Update, InlineKeyboardButton, InlineKeyboardMarkup, WebAppInfo
 from telegram.ext import Application, CommandHandler, CallbackQueryHandler, ContextTypes
 
-TOKEN = os.getenv("BOT_TOKEN")
+TOKEN = os.getenv("9172342381:AAEZqC5I5qVHnBqr-8XcBx1EvNQfbFjk1Oo")
 WEBAPP_URL = os.getenv("WEBAPP_URL", "https://sigmaunited543.github.io/heart-dodge/webapp/")
 
 def menu():
