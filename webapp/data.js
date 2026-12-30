@@ -34,15 +34,47 @@ const CLASSES={
  wraith:{name:'Ночной призрак',kind:'magic',weapon:'теневые сферы',speed:88,range:175,color:'#94bce0',sprite:'wraith'},
  boss:{name:'Повелитель Пустоты',kind:'boss',weapon:'рунический посох',speed:72,range:250,color:'#eaa5af',sprite:'boss'}
 };
+// Keep the first seven IDs unchanged: v3 saves store equipment by index.
+const WEAPON_TYPES={
+ sword:{name:'Меч',icon:'⚔',mode:'swing',cd:.43,duration:.32,arc:1.17,desc:'Быстрый широкий взмах'},
+ spear:{name:'Копьё',icon:'➶',mode:'thrust',cd:.55,duration:.37,arc:.32,desc:'Длинный колющий удар'},
+ axe:{name:'Секира',icon:'🪓',mode:'chop',cd:.79,duration:.52,arc:1.42,desc:'Медленный мощный удар по области'},
+ bow:{name:'Лук',icon:'🏹',mode:'arrow',cd:.69,duration:.46,speed:460,desc:'Стрела поражает первую цель'},
+ crossbow:{name:'Арбалет',icon:'➹',mode:'bolt',cd:1.08,duration:.62,speed:650,desc:'Мощный дальний выстрел'},
+ hammer:{name:'Молот',icon:'⚒',mode:'slam',cd:.95,duration:.56,arc:1.05,desc:'Тяжёлый удар с кратким оглушением'},
+ daggers:{name:'Кинжалы',icon:'✦',mode:'double',cd:.29,duration:.25,arc:.8,desc:'Два быстрых коротких удара'},
+ staff:{name:'Посох',icon:'✧',mode:'orb',cd:.82,duration:.49,speed:310,desc:'Магическая сфера с уроном по области'}
+};
 const WEAPONS=[
- {name:'Деревянный меч',dmg:12,range:62,cost:0,level:1,color:'#bba37d'},
- {name:'Стальной меч',dmg:23,range:67,cost:25,level:3,color:'#d4dde2'},
- {name:'Клинок следопыта',dmg:34,range:70,cost:70,level:10,color:'#a8d7ba'},
- {name:'Пепельный топор',dmg:52,range:76,cost:150,level:20,color:'#f0aa76'},
- {name:'Рунический меч',dmg:75,range:80,cost:280,level:35,color:'#af9ce8'},
- {name:'Клинок звёзд',dmg:110,range:87,cost:520,level:60,color:'#f5d894'},
- {name:'Меч Сердца',dmg:160,range:94,cost:900,level:85,color:'#f5a7b3'}
+ {name:'Деревянный меч',type:'sword',dmg:12,range:62,cost:0,level:1,color:'#bba37d'},
+ {name:'Стальной меч',type:'sword',dmg:23,range:67,cost:25,level:3,color:'#d4dde2'},
+ {name:'Клинок следопыта',type:'sword',dmg:34,range:70,cost:70,level:10,color:'#a8d7ba'},
+ {name:'Пепельный топор',type:'axe',dmg:52,range:84,cost:150,level:20,color:'#f0aa76'},
+ {name:'Рунический меч',type:'sword',dmg:75,range:80,cost:280,level:35,color:'#af9ce8'},
+ {name:'Клинок звёзд',type:'sword',dmg:110,range:87,cost:520,level:60,color:'#f5d894'},
+ {name:'Меч Сердца',type:'sword',dmg:160,range:94,cost:900,level:85,color:'#f5a7b3'},
+ {name:'Охотничье копьё',type:'spear',dmg:18,range:118,cost:15,level:1,color:'#b6c8c0'},
+ {name:'Лесной лук',type:'bow',dmg:16,range:280,cost:20,level:1,color:'#b4d68c'},
+ {name:'Парные кинжалы',type:'daggers',dmg:16,range:50,cost:18,level:1,color:'#cdd8dd'},
+ {name:'Железная секира',type:'axe',dmg:32,range:78,cost:35,level:3,color:'#c5c6cf'},
+ {name:'Дорожный арбалет',type:'crossbow',dmg:35,range:330,cost:48,level:5,color:'#e6c095'},
+ {name:'Боевой молот',type:'hammer',dmg:41,range:78,cost:75,level:8,color:'#a7bacb'},
+ {name:'Посох странника',type:'staff',dmg:30,range:240,cost:65,level:8,color:'#b7a3ef'},
+ {name:'Лунное копьё',type:'spear',dmg:52,range:136,cost:130,level:18,color:'#d3e2be'},
+ {name:'Лук шёпота',type:'bow',dmg:48,range:310,cost:150,level:20,color:'#a4e6b9'},
+ {name:'Кинжалы Пустоты',type:'daggers',dmg:51,range:58,cost:190,level:25,color:'#b395ed'},
+ {name:'Арбалет хранителя',type:'crossbow',dmg:95,range:350,cost:300,level:35,color:'#e7ba77'},
+ {name:'Грозовой молот',type:'hammer',dmg:113,range:92,cost:335,level:35,color:'#b8d7ed'},
+ {name:'Посох Пустоты',type:'staff',dmg:72,range:280,cost:320,level:35,color:'#c390e7'},
+ {name:'Секира звёзд',type:'axe',dmg:180,range:102,cost:680,level:65,color:'#f5cd8a'},
+ {name:'Копьё Сердца',type:'spear',dmg:164,range:152,cost:900,level:85,color:'#f5a7b3'},
+ {name:'Лук Сердца',type:'bow',dmg:136,range:345,cost:900,level:85,color:'#f5a7b3'},
+ {name:'Арбалет Сердца',type:'crossbow',dmg:226,range:370,cost:960,level:85,color:'#f5a7b3'},
+ {name:'Молот Сердца',type:'hammer',dmg:218,range:103,cost:950,level:85,color:'#f5a7b3'},
+ {name:'Кинжалы Сердца',type:'daggers',dmg:114,range:62,cost:880,level:85,color:'#f5a7b3'},
+ {name:'Посох Сердца',type:'staff',dmg:148,range:315,cost:930,level:85,color:'#f5a7b3'}
 ];
+const SPAWN={day:9,night:13,interval:3.2,nightInterval:2.1,burst:3,near:215,far:460,despawn:790,leash:420,aggro:{leap:105,melee:110,guard:120,ranged:135,magic:145,boss:165}};
 const ARMORS=[
  {name:'Дорожная одежда',def:0,cost:0,level:1,color:null},
  {name:'Кожаный доспех',def:.09,cost:20,level:2,color:'#98795a'},
