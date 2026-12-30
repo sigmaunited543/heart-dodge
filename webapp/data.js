@@ -35,6 +35,9 @@ const CLASSES={
  wraith:{name:'Ночной призрак',kind:'magic',weapon:'теневые сферы',speed:88,range:175,color:'#94bce0',sprite:'wraith'},
  pirate:{name:'Морской пират',kind:'melee',weapon:'сабля',speed:103,range:60,color:'#c79870',sprite:'pirate'},
  pirateArcher:{name:'Пират-стрелок',kind:'ranged',weapon:'лук',speed:82,range:210,color:'#b99583',sprite:'pirateArcher'},
+ tideBoss:{name:'Владыка прилива',kind:'boss',weapon:'трезубец',speed:76,range:255,color:'#73d6d5',sprite:'boss'},
+ emberBoss:{name:'Капитан Пепла',kind:'boss',weapon:'пламенная сабля',speed:87,range:230,color:'#ffae6d',sprite:'boss'},
+ frostBoss:{name:'Ледяной адмирал',kind:'boss',weapon:'ледяные сферы',speed:68,range:270,color:'#b3dffa',sprite:'boss'},
  boss:{name:'Повелитель Пустоты',kind:'boss',weapon:'рунический посох',speed:72,range:250,color:'#eaa5af',sprite:'boss'}
 };
 // Keep the first seven IDs unchanged: v3 saves store equipment by index.
@@ -125,7 +128,7 @@ const RECIPES={
 };
 const SHIPS=[
  null,
- {name:'Шлюп',speed:260,hp:100,cost:{plank:14,rope:6,cloth:4,gold:18}},
+ {name:'Шлюп',speed:260,hp:100,cost:{plank:8,rope:4,cloth:2,gold:8}},
  {name:'Бригантина',speed:345,hp:170,cost:{plank:20,rope:10,ingot:8,cloth:6,gold:65}},
  {name:'Каравелла',speed:430,hp:260,cost:{plank:35,rope:16,ingot:15,cloth:12,pearl:3,gold:125}}
 ];

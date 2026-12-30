@@ -1,0 +1,12 @@
+{
+  "max_players": 32,
+  "max_ip": 8,
+  "ws_rate": 25,
+  "ws_burst": 40,
+  "auth_age": 600,
+  "blueprint_gold": 5,
+  "xp_multiplier": 1.0,
+  "gold_multiplier": 1.0,
+  "treasury_daily_limit": 10,
+  "save_seconds": 3
+}

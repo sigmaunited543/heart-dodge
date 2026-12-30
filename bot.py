@@ -3,7 +3,7 @@ import os
 from telegram import Update, InlineKeyboardButton, InlineKeyboardMarkup, WebAppInfo
 from telegram.ext import Application, CommandHandler, CallbackQueryHandler, ContextTypes
 
-TOKEN = os.getenv("9172342381:AAEvxj942e6FwoLmQs0TJLAuQbDE12gWtLk")
+TOKEN = os.getenv("BOT_TOKEN")
 WEBAPP_URL = os.getenv("WEBAPP_URL", "https://sigmaunited543.github.io/heart-dodge/webapp/")
 
 def menu():
@@ -34,7 +34,7 @@ async def handle_rules(update: Update, context: ContextTypes.DEFAULT_TYPE):
         "Зелье восстанавливает HP. Навыки открываются на 5, 15, 35, 65 и 100 уровнях.\n\n"
         "💻 WASD/стрелки, ЛКМ — атака, ПКМ — блок, E — действие, Q — зелье, 1–5 — навыки.\n\n"
         "🪙 Обычный/редкий/эпический/легендарный/мифический монстр: 2/6/12/24/40 шекелей.\n"
-        "Прогресс — локальный на устройстве.", reply_markup=menu())
+        "Офлайн-прогресс — локальный; совместный — серверный в SQLite.", reply_markup=menu())
 
 def main():
     if not TOKEN:
@@ -42,7 +42,7 @@ def main():
     app = Application.builder().token(TOKEN).build()
     app.add_handler(CommandHandler("start", start))
     app.add_handler(CallbackQueryHandler(handle_rules, pattern="^rules$"))
-    print("HEART DODGE RPG v5 запущен!")
+    print("HEART DODGE RPG v6 запущен!")
     app.run_polling()
 
 if __name__ == "__main__":

@@ -26,6 +26,9 @@ const ENEMY_LOOK={
  archer:{skin:'#e0bd8e',hair:'#493d31',cloth:'#507950',accent:'#bbd287',hood:true},
  guard:{skin:'#b8b2a1',hair:'#434b51',cloth:'#899da7',accent:'#d8cfac',helmet:true},
  mage:{skin:'#bba4cd',hair:'#44314b',cloth:'#77519e',accent:'#e5b7f4',hood:true,robe:true},
+ tideBoss:{skin:'#83c8c0',hair:'#2b505c',cloth:'#245c6c',accent:'#8ff3dd',crown:true,robe:true},
+ emberBoss:{skin:'#c58a72',hair:'#63352d',cloth:'#703b32',accent:'#ffc17e',crown:true,robe:true},
+ frostBoss:{skin:'#b5d6e5',hair:'#d4e5e9',cloth:'#395f8e',accent:'#c9f3ff',crown:true,robe:true},
  boss:{skin:'#bd94bb',hair:'#453451',cloth:'#513f73',accent:'#f2bf8d',crown:true,robe:true}
 };
 function characterFrame(id,armor,walk,pose,idle){
@@ -156,13 +159,13 @@ function sprite(x,y,race,opts={}){
  if(opts.shield){ctx.save();ctx.translate(x-face*23,y-17);ctx.scale(.85,.85);shape(ctx,'#7c9fa7',[[-13,-18],[13,-18],[15,-4],[9,10],[0,17],[-9,10],[-15,-4]]);px(ctx,'#d1cdac',-2,-15,4,26);px(ctx,'#dcdac3',-10,-9,20,3);ctx.restore();}
 }
 function enemySprite(e){
- const c=CLASSES[e.cls],r=RARITIES[e.r],x=e.x,y=e.y,id=e.cls,walk=e.moving?frameIndex(e.phase):0,pose=e.wind>0?1:e.anim>0?2:0,idle=Math.floor(performance.now()/230+e.idle)%4,size=id==='boss'?138:id==='slime'?82:id==='wolf'?100:96;
+ const c=CLASSES[e.cls],r=RARITIES[e.r],x=e.x,y=e.y,id=e.cls,walk=e.moving?frameIndex(e.phase):0,pose=e.wind>0?1:e.anim>0?2:0,idle=Math.floor(performance.now()/230+e.idle)%4,size=c.kind==='boss'?138:id==='slime'?82:id==='wolf'?100:96;
  let creature=['slime','wolf','wraith'].includes(id),frame=creature?creatureFrame(id,walk,pose,idle):characterFrame(id,null,walk,pose,idle);
  shadow(x,y,e.radius+3);drawFrame(frame,x,y,size,e.face,e.spawn>0?.6:e.flash>0?.70:1);
- if(!creature){let type=id==='archer'||id==='pirateArcher'?'bow':id==='mage'||id==='boss'?'staff':'sword';let a=e.wind>0||e.anim>0?{angle:e.angle,life:e.wind>0?.23:.09,max:.38}:null;equippedWeapon(x,y,{type,color:id==='boss'?'#e7a5da':r.color},e.face,a,id==='boss'?1.25:.9);}
+ if(!creature){let type=id==='archer'||id==='pirateArcher'?'bow':id==='mage'||c.kind==='boss'?'staff':'sword';let a=e.wind>0||e.anim>0?{angle:e.angle,life:e.wind>0?.23:.09,max:.38}:null;equippedWeapon(x,y,{type,color:c.kind==='boss'?c.color:r.color},e.face,a,c.kind==='boss'?1.25:.9);}
  if(id==='guard'){ctx.save();ctx.translate(x-e.face*25,y-18);shape(ctx,e.guard>0?'#b8d5d9':'#7a8c94',[[-12,-17],[12,-17],[14,2],[0,17],[-14,2]]);px(ctx,'#c6b690',-2,-13,4,25);ctx.restore();}
  let top=y-size*.88-5;
- fill('#192629',x-28,top,56,5);fill(r.color,x-28,top,56*clamp(e.hp/e.max,0,1),5);textAt(c.name+' · '+e.lv,x,top-10,11,r.color);
+ fill('#192629',x-28,top,56,5);fill(r.color,x-28,top,56*clamp(e.hp/e.max,0,1),5);textAt(labelText(c.name)+' · '+e.lv,x,top-10,11,r.color);
  if(e.alert>0)textAt('!',x,top-24,20,'#ffb170');else if(dist(e,p)<170||e.guardian)textAt(e.aggro?'⚔ '+r.name:e.returning?'Возвращается':'Спокоен',x,top-23,10,e.aggro?'#f1a184':'#bfddc0');
 }
 function drawShot(q){let a=Math.atan2(q.vy,q.vx);ctx.save();ctx.translate(q.x,q.y);ctx.rotate(a);if(q.kind==='orb'){circle(q.color,0,0,q.radius+2);ctx.globalAlpha=.35;circle(q.color,0,0,q.radius+8);ctx.globalAlpha=1;circle('#f7eaff',1,-1,q.radius*.5);}else{fill(q.color,q.kind==='bolt'?-13:-17,-1,18,3);poly(ctx,'#f5ecd4',[[0,-4],[7,0],[0,4]]);poly(ctx,'#9ea9b1',[[-16,-4],[-11,-2],[-11,2],[-16,4]]);}ctx.restore();}

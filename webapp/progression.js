@@ -1,0 +1,13 @@
+'use strict';
+const SAVE='heart-dodge-rpg-v3';
+function fresh(race){return {...expansionSave(),race,level:1,xp:0,hp:RACES[race].hp,gold:0,weapon:0,armor:0,weapons:[0],armors:[0],bag:{small:2},x:400,y:600,zone:0,kills:[0,0,0,0],relics:[],talked:[],time:.38,totalKills:0,won:false};}
+function readSave(){try{const d=JSON.parse(localStorage.getItem(SAVE));if(!d||!RACES[d.race]||!Number.isFinite(d.level)||!Array.isArray(d.relics))return null;const out={...fresh(d.race),...migrateSave(d)};out.level=clamp(Math.floor(out.level),1,100);out.zone=clamp(Math.floor(out.zone)||0,0,3);if(!(out.sailing&&out.ship?waterWalkable(out.x,out.y):land(out.x,out.y))){out.sailing=false;out.x=out.zone*STRIDE+400;out.y=600;}out.hp=clamp(out.hp,1,RACES[out.race].hp+(out.level-1)*5+10*(out.perks?.vitality||0));if(!WEAPONS[out.weapon])out.weapon=0;if(!ARMORS[out.armor])out.armor=0;return out;}catch(e){return null;}}
+function gainXP(n){if(s.level===100)return;const old=s.level;s.xp+=Math.round(n*RACES[s.race].xp);while(s.level<100&&s.xp>=needXP(s.level)){s.xp-=needXP(s.level);s.level++;s.hp=Math.min(maxHP(),s.hp+Math.ceil(maxHP()*.35));}if(s.level===100)s.xp=0;if(s.level>old){SFX.play('level');pulse(p.x,p.y,95,'#f1d290');let unlock=LEVELS.filter(l=>l>old&&l<=s.level).map(l=>RACES[s.race].skills[LEVELS.indexOf(l)][1]);notice('Уровень '+s.level+'!'+(unlock.length?' Новый навык: '+unlock.join(', '):''),5);}}
+
+// Solo progression stays separate and intentionally editable only on this device.
+const MISSION_GOALS={daily:[3,3,2,8,45],weekly:[20,15,10,35,180]};
+function offlineTasks(){if(!s||networkActive())return;let now=new Date(),day=now.toISOString().slice(0,10),monday=new Date(Date.UTC(now.getUTCFullYear(),now.getUTCMonth(),now.getUTCDate()-(now.getUTCDay()+6)%7)),week=monday.toISOString().slice(0,10);for(let [k,period] of Object.entries({daily:day,weekly:week})){if(s[k]?.period!==period)s[k]={period,kills:0,harvest:0,craft:0,claimed:false};}}
+function offlineRecord(key){if(networkActive())return;offlineTasks();for(let k of Object.keys(MISSION_GOALS))s[k][key]++;}
+function offlineAchieve(key){if(networkActive())return;if(!s.achievements.includes(key)){s.achievements.push(key);s.gold+=3;}}
+function offlinePerk(key){let group=Object.values(PERK_GROUPS).find(g=>g.some(x=>x[0]===key));if(!group)return;let i=group.findIndex(x=>x[0]===key),n=s.perks[key]||0;if(s.level-1<=Object.values(s.perks).reduce((a,b)=>a+b,0)||n>=3||i>0&&!s.perks[group[i-1][0]])return;s.perks[key]=n+1;save();ui();perkMenu();}
+function offlineClaim(id){offlineTasks();let t=s[id],g=MISSION_GOALS[id];if(!t||!g||t.claimed||['kills','harvest','craft'].some((k,i)=>t[k]<g[i]))return;t.claimed=true;s.gold+=g[3];gainXP(g[4]);save();tasksMenu();}

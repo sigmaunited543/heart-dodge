@@ -12,7 +12,7 @@ class Element {
 }
 function cv(w=128,h=128){let c=createCanvas(w,h),e=new Element('canvas');for(let k of ['addEventListener','setAttribute','focus','setPointerCapture','hasPointerCapture'])c[k]=e[k].bind(e);c.classList=e.classList;c.style={};return c;}
 elements.set('game',cv(960,540));
-const document={getElementById(id){if(!elements.has(id))elements.set(id,new Element());return elements.get(id);},createElement(t){return t==='canvas'?cv():new Element(t);},querySelectorAll(){return[];},addEventListener(){}};
+const document={getElementById(id){if(id==='loading')return null;if(!elements.has(id))elements.set(id,new Element());return elements.get(id);},createElement(t){return t==='canvas'?cv():new Element(t);},querySelectorAll(){return[];},addEventListener(){}};
 const localStorage={getItem:k=>storage.get(k)||null,setItem:(k,v)=>storage.set(k,v)};
 const sandbox={document,localStorage,console,URL,WebSocket:globalThis.WebSocket,setTimeout,clearTimeout,performance:{now:()=>12345},innerWidth:1000,requestAnimationFrame:()=>1};
 sandbox.window={addEventListener(){},Telegram:{WebApp:{ready(){},expand(){},disableVerticalSwipes(){}}}};
@@ -30,7 +30,7 @@ class AudioContextMock {
 }
 sandbox.window.AudioContext=AudioContextMock;sandbox.audioEvents=audioEvents;
 const context=vm.createContext(sandbox),run=code=>vm.runInContext(code,context);
-for(let f of ['data.js','menu.js','network.js','expansion.js','sprites.js','world.js','sound.js','game.js'])vm.runInContext(fs.readFileSync(path.join(root,f),'utf8'),context,{filename:f});
+for(let f of ['data.js','i18n.js','menu.js','network.js','expansion.js','sprites.js','world.js','sound.js','progression.js','combat.js','input.js','social.js','game.js'])vm.runInContext(fs.readFileSync(path.join(root,f),'utf8'),context,{filename:f});
 function check(name,code){assert.equal(run(code),true,name);console.log('PASS',name);}
 check('main menu before game','mainMenuOpen&&paused&&document.getElementById("modal").children.some(e=>e.className==="menu-choice menu-primary")');
 run('chooseRace()');
@@ -42,7 +42,7 @@ check('night cap 13','(()=>{s.time=.95;for(let i=0;i<8;i++){spawnTimer=0;step(.0
 check('neutral enemy remains still outside notice radius','(()=>{let e=createEnemy({x:1300,y:600},"raider",0);e.spawn=0;enemyTick(e,.5);return !e.aggro&&e.x===1300&&e.y===600})()');
 check('enemy activates only close and disengages in village','(()=>{let e=createEnemy({x:1180,y:600},"raider",0);e.spawn=0;enemyTick(e,.1);if(!e.aggro)return false;p.x=400;enemyTick(e,.1);p.x=1100;return !e.aggro&&e.returning&&e.wind===0})()');
 check('taking damage provokes distant mob','(()=>{let e=createEnemy({x:1350,y:600},"slime",0);e.spawn=0;damageEnemy(e,1);return e.aggro})()');
-check('normal monster XP and gold reduced 3.5x and 2.5x from v4','(()=>{s=fresh("elf");let e=createEnemy({x:1200,y:600},"slime",0,false,1);e.spawn=0;damageEnemy(e,999);return s.xp===15&&s.totalKills===1&&s.gold===2})()');
+check('normal monster XP and gold reduced 3.5x and 2.5x from v4','(()=>{s=fresh("elf");let e=createEnemy({x:1200,y:600},"slime",0,false,1);e.spawn=0;damageEnemy(e,999);return s.xp===15&&s.totalKills===1&&s.gold===5})()');
 check('all monster gold rewards reduced 2.5x','RARITIES.every((r,i)=>monsterReward({r:i,lv:1}).gold===Math.round(r.gold/2.5))');
 check('all eight weapon types animate and sound calls are safe','(()=>{let types=new Set();p.x=1100;p.y=600;s.level=90;for(let i=0;i<WEAPONS.length;i++){s.weapon=i;types.add(WEAPONS[i].type);enemies=[];shots=[];attackCd=0;attack(0);if(attackAnim.type!==WEAPONS[i].type)return false;drawPlayer();}return types.size===8})()');
 check('spear reaches beyond sword, neutral far target is not hit by sword','(()=>{let e=createEnemy({x:p.x+115,y:p.y},"slime",0,false,90);e.spawn=0;enemies=[e];s.weapon=0;attackCd=0;attack(0);advanceAttack(.2);if(e.hp!==e.max)return false;s.weapon=7;attackCd=0;attack(0);advanceAttack(.2);return e.hp<e.max})()');
@@ -59,7 +59,7 @@ check('v4 map coordinates migrate without losing equipment','(()=>{let old={race
 check('four seasons cycle and winter palette','(()=>{s.worldTime=0;let a=currentSeason().name;s.worldTime=360;let b=currentSeason().name;s.worldTime=720;let c=currentSeason().name;s.worldTime=1080;let d=currentSeason().name;return new Set([a,b,c,d]).size===4&&d==="Зима"})()');
 check('gatherable materials and crafting','(()=>{interior=null;s=fresh("elf");p.x=1100;p.y=1000;let d={x:p.x,y:p.y,id:"testwood",t:"wood",resource:true};harvest(d);if(s.bag.wood!==5||resourceReady(d))return false;if(!spend(RECIPES.plank.cost))return false;grant(RECIPES.plank.out);s.worldTime=91;return s.bag.plank===2&&resourceReady(d)})()');
 check('buy ship from captain, board and sail only on water','(()=>{mainMenuOpen=false;s=fresh("human");p.x=DOCKS[0].x;p.y=DOCKS[0].y;s.gold=100;grant({plank:20,rope:10,cloth:8});if(!payAction({gold:12},()=>s.blueprint=true))return false;if(!payAction(SHIPS[1].cost,()=>{s.ship=1;s.shipHP=100;}))return false;boardShip(DOCKS[0]);return s.sailing&&waterWalkable(p.x,p.y)&&!walkable(400,600,p)})()');
-check('island landing, three pirate kills and one-time treasure','(()=>{let i=ISLANDS[0];p.x=i.waterX;p.y=i.waterY;landShip(i);if(s.sailing||!s.discovered.includes(i.id)||!land(p.x,p.y))return false;s.islandKills[i.id]=3;let old=s.gold;openTreasure(i);let now=s.gold;openTreasure(i);return now===old+i.gold&&s.gold===now&&s.treasures.includes(i.id)})()');
+check('island landing, three pirate kills and one-time treasure','(()=>{let i=ISLANDS[0];p.x=i.waterX;p.y=i.waterY;landShip(i);if(s.sailing||!s.discovered.includes(i.id)||!land(p.x,p.y))return false;s.islandKills[i.id]=3;s.bosses.push(i.id);let old=s.gold;openTreasure(i);let now=s.gold;openTreasure(i);return now===old+i.gold&&s.gold===now&&s.treasures.includes(i.id)})()');
 check('ship upgrade increases speed and hull','SHIPS[3].hp>SHIPS[2].hp&&SHIPS[2].speed>SHIPS[1].speed');
 check('village foundation, construction and population growth','(()=>{s=fresh("human");s.gold=999;grant({wood:60,stone:60,fiber:40,plank:50,rope:20,berries:20,food:30,ingot:20,cloth:20});p.x=1250;p.y=1050;mainMenuOpen=false;interior=null;villageMenu();let m=document.getElementById("modal"),card=m.children.find(e=>e.className==="feature-card");card.children.at(-1).onclick();if(!s.village||s.village.pop!==3)return false;let v=s.village;v.buildings.well=1;v.buildings.farm=2;v.buildings.barracks=1;v.level=2;v.army=1;v.nextTick=0;s.worldTime=32;villageTick(.05);let st=villageStats(v);return v.pop===4&&st.capacity>=9&&st.comfort>=40&&st.strength>0&&readSave().village.level===2})()');
 check('settings select rendering resolution','(()=>{settings.resolution="1920x1080";resize();let ok=canvas.width===1920&&canvas.height===1080&&view.w===960;settings.resolution="auto";resize();return ok})()');
