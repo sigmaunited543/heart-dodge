@@ -1,110 +1,48 @@
-
+"""Telegram launcher for Heart Dodge. The RPG runs in the browser/Mini App."""
 import os
-
-from telegram import (
-    Update,
-    InlineKeyboardButton,
-    InlineKeyboardMarkup,
-    WebAppInfo
-)
-
-from telegram.ext import (
-    Application,
-    CommandHandler,
-    CallbackQueryHandler,
-    ContextTypes
-)
+from telegram import Update, InlineKeyboardButton, InlineKeyboardMarkup, WebAppInfo
+from telegram.ext import Application, CommandHandler, CallbackQueryHandler, ContextTypes
 
 TOKEN = os.getenv("BOT_TOKEN")
-WEBAPP_URL = "https://sigmaunited543.github.io/heart-dodge/"
-
+WEBAPP_URL = os.getenv("WEBAPP_URL", "https://sigmaunited543.github.io/heart-dodge/webapp/")
 
 def menu():
-    keyboard = [
-        [
-            InlineKeyboardButton(
-                "❤️ ОТКРЫТЬ HEART DODGE",
-                web_app=WebAppInfo(url=WEBAPP_URL)
-            )
-        ],
-        [
-            InlineKeyboardButton(
-                "📖 Сюжет и правила",
-                callback_data="rules"
-            )
-        ]
-    ]
-    return InlineKeyboardMarkup(keyboard)
-
+    return InlineKeyboardMarkup([
+        [InlineKeyboardButton("♥ Открыть Heart Dodge", web_app=WebAppInfo(url=WEBAPP_URL))],
+        [InlineKeyboardButton("📖 Правила и сюжет", callback_data="rules")],
+    ])
 
 async def start(update: Update, context: ContextTypes.DEFAULT_TYPE):
     await update.message.reply_text(
-        "❤️ HEART DODGE\n"
-        "ECHOES OF THE VOID\n\n"
-        "Мир погрузился во тьму.\n"
-        "Из таинственной Пустоты появляются "
-        "ужасные существа.\n\n"
-        "Ты — Элиан, маленькое живое сердце.\n"
-        "Твоя задача — исследовать забытые земли, "
-        "собирать реликвии и закрыть врата Пустоты.\n\n"
-        "⚔️ Сражайся с монстрами.\n"
-        "🪙 Собирай шелинги.\n"
-        "🛒 Покупай оружие.\n"
-        "🧪 Используй лечебные зелья.\n"
-        "🗺️ Исследуй четыре локации.\n\n"
-        "Готов отправиться в путешествие?",
-        reply_markup=menu()
-    )
+        "♥ HEART DODGE — ЭХО ПУСТОТЫ\n\n"
+        "Сердце мира расколото. Выбери расу, исследуй четыре земли, "
+        "собери осколки и сразись с хранителями Пустоты.\n\n"
+        "🛡 Бой в реальном времени, броня и оружие\n"
+        "✦ Четыре расы и навыки до 100-го уровня\n"
+        "☾ День и ночь, случайные встречи\n"
+        "⚒ Кузницы, NPC и шеленги\n\n"
+        "Нажми кнопку, чтобы начать путешествие.", reply_markup=menu())
 
-
-async def handle_rules(
-    update: Update,
-    context: ContextTypes.DEFAULT_TYPE
-):
+async def handle_rules(update: Update, context: ContextTypes.DEFAULT_TYPE):
     query = update.callback_query
     await query.answer()
-
     await query.edit_message_text(
-        "📖 HEART DODGE — ПРАВИЛА\n\n"
-        "❤️ Здоровье: 100 HP.\n\n"
-        "⚔️ Сражения:\n"
-        "• Атакуй монстров своим оружием.\n"
-        "• Используй зелья для восстановления HP.\n"
-        "• Можешь попытаться сбежать.\n\n"
-        "🎒 Инвентарь:\n"
-        "• Выбирай оружие.\n"
-        "• Собирай лечебные предметы.\n"
-        "• Храни найденные реликвии.\n\n"
-        "🪙 Экономика:\n"
-        "• Монстры оставляют шелинги.\n"
-        "• Торговцы продают оружие и зелья.\n\n"
-        "🗺️ Мир:\n"
-        "1. Забытый посёлок.\n"
-        "2. Шепчущий лес.\n"
-        "3. Крепость Пепла.\n"
-        "4. Сердце Пустоты.\n\n"
-        "Удачи, Элиан!",
-        reply_markup=menu()
-    )
-
+        "📖 ПРАВИЛА\n\n"
+        "📱 Движение: стрелки на экране или касание земли. "
+        "Кнопка меча — удар, щит — удерживать блок, E — войти / поговорить. "
+        "Зелье восстанавливает HP. Навыки открываются на 5, 15, 35, 65 и 100 уровнях.\n\n"
+        "💻 WASD/стрелки, ЛКМ — атака, ПКМ — блок, E — действие, Q — зелье, 1–5 — навыки.\n\n"
+        "🪙 Обычный/редкий/эпический/легендарный/мифический монстр: 5/15/30/60/100 шеленгов.\n"
+        "Прогресс — локальный на устройстве.", reply_markup=menu())
 
 def main():
     if not TOKEN:
-        raise RuntimeError(
-            "Не задан BOT_TOKEN. "
-            "Добавь токен в переменные окружения."
-        )
-
+        raise RuntimeError("Не задана переменная окружения BOT_TOKEN.")
     app = Application.builder().token(TOKEN).build()
-
     app.add_handler(CommandHandler("start", start))
-    app.add_handler(
-        CallbackQueryHandler(handle_rules, pattern="^rules$")
-    )
-
-    print("HEART DODGE RPG запущен!")
+    app.add_handler(CallbackQueryHandler(handle_rules, pattern="^rules$"))
+    print("HEART DODGE RPG v3 запущен!")
     app.run_polling()
-
 
 if __name__ == "__main__":
     main()
