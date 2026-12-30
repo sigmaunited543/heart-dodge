@@ -15,7 +15,7 @@ from telegram.ext import (
     ContextTypes
 )
 
-TOKEN = os.getenv("9172342381:AAEZqC5I5qVHnBqr-8XcBx1EvNQfbFjk1Oo")
+TOKEN = os.getenv("BOT_TOKEN")
 WEBAPP_URL = "https://sigmaunited543.github.io/heart-dodge/"
 
 
